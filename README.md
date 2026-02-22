@@ -29,11 +29,10 @@ MENTION_USER_IDS=123456789:Иван
 ### 3) Запуск
 
 ```bash
-set -a
-source .env
-set +a
 python bot.py
 ```
+
+`bot.py` автоматически читает переменные из файла `.env` (если файл существует).
 
 ### 4) Важные настройки в Telegram
 

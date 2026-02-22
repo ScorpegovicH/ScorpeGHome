@@ -1,9 +1,11 @@
 import html
 import logging
 import os
+import sys
 from dataclasses import dataclass
 from typing import Iterable
 
+from dotenv import load_dotenv
 from telegram import Update
 from telegram.ext import Application, ContextTypes, MessageHandler, filters
 
@@ -84,10 +86,8 @@ def require_env(name: str) -> str:
     return value
 
 
-def main() -> None:
-    logging.basicConfig(
-        format="%(asctime)s %(name)s %(levelname)s %(message)s", level=logging.INFO
-    )
+def run() -> None:
+    load_dotenv()
 
     token = require_env("TELEGRAM_BOT_TOKEN")
     targets = load_targets_from_env()
@@ -99,6 +99,22 @@ def main() -> None:
 
     logging.info("Bot started")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+
+def main() -> None:
+    logging.basicConfig(
+        format="%(asctime)s %(name)s %(levelname)s %(message)s",
+        level=logging.INFO,
+    )
+
+    try:
+        run()
+    except Exception as exc:  # noqa: BLE001
+        logging.error("Bot stopped: %s", exc)
+        logging.info(
+            "Проверьте .env: TELEGRAM_BOT_TOKEN и MENTION_USERNAMES/MENTION_USER_IDS"
+        )
+        sys.exit(1)
 
 
 if __name__ == "__main__":
